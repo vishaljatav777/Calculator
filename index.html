@@ -11,11 +11,20 @@
     <main class="calculator" aria-label="Scientific calculator">
         <div class="calculator-header">
             <h1>Scientific Calculator</h1>
-            <button class="mode-toggle" id="angleMode" type="button">DEG</button>
+            <div class="header-actions">
+                <button class="mode-toggle" id="angleMode" type="button">DEG</button>
+                <button class="mode-toggle" id="themeToggle" type="button" aria-label="Switch theme">☀</button>
+            </div>
         </div>
         <section class="display" aria-live="polite">
             <div class="expression" id="expression"></div>
             <div class="result" id="display">0</div>
+        </section>
+        <section class="memory-buttons" aria-label="Memory controls">
+            <button class="btn btn-small" data-action="memory-clear">MC</button>
+            <button class="btn btn-small" data-action="memory-recall">MR</button>
+            <button class="btn btn-small" data-action="memory-add">M+</button>
+            <button class="btn btn-small" data-action="memory-subtract">M−</button>
         </section>
         <section class="buttons-grid" aria-label="Calculator buttons">
             <button class="btn btn-top-row" data-action="clear">AC</button>
@@ -49,6 +58,13 @@
             <button class="btn" data-value="2">2</button>
             <button class="btn" data-value="3">3</button>
             <button class="btn btn-equals" data-action="calculate">=</button>
+        </section>
+        <section class="history" aria-labelledby="history-title">
+            <div class="history-header">
+                <h2 id="history-title">History</h2>
+                <button class="history-clear" data-action="history-clear" type="button">Clear</button>
+            </div>
+            <ul id="historyList" aria-live="polite"></ul>
         </section>
     </main>
     <script src="script.js"></script>

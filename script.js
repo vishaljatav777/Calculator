@@ -1,9 +1,13 @@
 const display = document.getElementById('display');
 const expressionDisplay = document.getElementById('expression');
 const angleModeButton = document.getElementById('angleMode');
+const themeToggle = document.getElementById('themeToggle');
+const historyList = document.getElementById('historyList');
 let expression = '';
 let angleMode = 'DEG';
 let justCalculated = false;
+let memory = Number(localStorage.getItem('calculator-memory')) || 0;
+let history = JSON.parse(localStorage.getItem('calculator-history') || '[]');
 
 function updateDisplay() {
     expressionDisplay.textContent = expression;
@@ -27,6 +31,47 @@ function clearDisplay() {
     expression = '';
     justCalculated = false;
     updateDisplay();
+}
+
+function renderHistory() {
+    historyList.replaceChildren();
+    history.slice(0, 10).forEach(item => {
+        const entry = document.createElement('li');
+        const button = document.createElement('button');
+        button.className = 'history-item';
+        button.type = 'button';
+        button.textContent = `${item.expression} = ${item.result}`;
+        button.addEventListener('click', () => {
+            expression = item.result;
+            justCalculated = true;
+            updateDisplay();
+        });
+        entry.appendChild(button);
+        historyList.appendChild(entry);
+    });
+}
+
+function saveHistory(original, result) {
+    history = [{ expression: original, result }, ...history.filter(item => item.expression !== original)].slice(0, 10);
+    localStorage.setItem('calculator-history', JSON.stringify(history));
+    renderHistory();
+}
+
+function getCurrentNumber() {
+    if (!expression) return 0;
+    return evaluate(expression);
+}
+
+function updateMemory(action) {
+    try {
+        if (action === 'clear') memory = 0;
+        if (action === 'recall') appendInput(formatResult(memory));
+        if (action === 'add') memory += getCurrentNumber();
+        if (action === 'subtract') memory -= getCurrentNumber();
+        localStorage.setItem('calculator-memory', String(memory));
+    } catch {
+        expressionDisplay.textContent = 'Memory error';
+    }
 }
 
 function formatResult(value) {
@@ -127,6 +172,7 @@ function calculateResult() {
         expressionDisplay.textContent = `${original} =`;
         display.textContent = expression;
         justCalculated = true;
+        saveHistory(original, expression);
     } catch {
         expressionDisplay.textContent = 'Error';
         display.textContent = 'Invalid expression';
@@ -139,9 +185,23 @@ document.querySelectorAll('[data-value]').forEach(button => button.addEventListe
 document.querySelector('[data-action="clear"]').addEventListener('click', clearDisplay);
 document.querySelector('[data-action="delete"]').addEventListener('click', deleteLast);
 document.querySelector('[data-action="calculate"]').addEventListener('click', calculateResult);
+document.querySelector('[data-action="history-clear"]').addEventListener('click', () => {
+    history = [];
+    localStorage.removeItem('calculator-history');
+    renderHistory();
+});
+document.querySelectorAll('[data-action^="memory-"]').forEach(button => {
+    button.addEventListener('click', () => updateMemory(button.dataset.action.replace('memory-', '')));
+});
 angleModeButton.addEventListener('click', () => {
     angleMode = angleMode === 'DEG' ? 'RAD' : 'DEG';
     angleModeButton.textContent = angleMode;
+});
+themeToggle.addEventListener('click', () => {
+    document.body.classList.toggle('light-theme');
+    const theme = document.body.classList.contains('light-theme') ? 'light' : 'dark';
+    themeToggle.textContent = theme === 'light' ? '☾' : '☀';
+    localStorage.setItem('calculator-theme', theme);
 });
 document.addEventListener('keydown', event => {
     if (/^[0-9.]$/.test(event.key) || ['+', '-', '*', '/', '^', '%', '(', ')'].includes(event.key)) appendInput(event.key);
@@ -149,4 +209,9 @@ document.addEventListener('keydown', event => {
     else if (event.key === 'Backspace') deleteLast();
     else if (event.key === 'Escape') clearDisplay();
 });
+if (localStorage.getItem('calculator-theme') === 'light') {
+    document.body.classList.add('light-theme');
+    themeToggle.textContent = '☾';
+}
+renderHistory();
 updateDisplay();
