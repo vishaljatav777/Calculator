@@ -26,7 +26,7 @@ A fully responsive scientific calculator built with vanilla HTML, CSS, and JavaS
 
 ---
 
-## Technologies Used
+## Techndo knowologies Used
 
 * **HTML5**: For the structure and content of the calculator.
 * **CSS3**: For styling, layout (Grid), and responsiveness. Uses custom properties for easy theming.

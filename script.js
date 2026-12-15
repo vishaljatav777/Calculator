@@ -3,15 +3,20 @@ const expressionDisplay = document.getElementById('expression');
 const angleModeButton = document.getElementById('angleMode');
 const themeToggle = document.getElementById('themeToggle');
 const historyList = document.getElementById('historyList');
+const memoryIndicator = document.getElementById('memoryIndicator');
+const clock = document.getElementById('clock');
+const historyFile = document.getElementById('historyFile');
 let expression = '';
 let angleMode = 'DEG';
 let justCalculated = false;
 let memory = Number(localStorage.getItem('calculator-memory')) || 0;
 let history = JSON.parse(localStorage.getItem('calculator-history') || '[]');
+let lastAnswer = Number(localStorage.getItem('calculator-answer')) || 0;
 
 function updateDisplay() {
     expressionDisplay.textContent = expression;
     display.textContent = expression || '0';
+    memoryIndicator.textContent = `M: ${formatResult(memory)}`;
 }
 
 function appendInput(value) {
@@ -69,6 +74,7 @@ function updateMemory(action) {
         if (action === 'add') memory += getCurrentNumber();
         if (action === 'subtract') memory -= getCurrentNumber();
         localStorage.setItem('calculator-memory', String(memory));
+        updateDisplay();
     } catch {
         expressionDisplay.textContent = 'Memory error';
     }
@@ -105,6 +111,7 @@ function evaluate(input) {
         if (/^(?:\d|\.)/.test(token)) return Number(token);
         if (token === 'π') return Math.PI;
         if (token.toLowerCase() === 'e') return Math.E;
+        if (token.toLowerCase() === 'ans') return lastAnswer;
         if (/^[a-z]+$/i.test(token)) {
             const value = primary();
             const radians = angleMode === 'DEG' ? value * Math.PI / 180 : value;
@@ -172,6 +179,8 @@ function calculateResult() {
         expressionDisplay.textContent = `${original} =`;
         display.textContent = expression;
         justCalculated = true;
+        lastAnswer = Number(expression);
+        localStorage.setItem('calculator-answer', expression);
         saveHistory(original, expression);
     } catch {
         expressionDisplay.textContent = 'Error';
@@ -195,14 +204,48 @@ document.querySelectorAll('[data-action^="memory-"]').forEach(button => {
 });
 angleModeButton.addEventListener('click', () => {
     angleMode = angleMode === 'DEG' ? 'RAD' : 'DEG';
-    angleModeButton.textContent = angleMode;
+    angleModeButton.textContent = angleMode === 'DEG' ? 'Scientific' : 'Radians';
 });
 themeToggle.addEventListener('click', () => {
     document.body.classList.toggle('light-theme');
     const theme = document.body.classList.contains('light-theme') ? 'light' : 'dark';
-    themeToggle.textContent = theme === 'light' ? '☾' : '☀';
+    themeToggle.textContent = theme === 'light' ? 'Dark' : 'Light';
     localStorage.setItem('calculator-theme', theme);
 });
+document.querySelector('[data-action="copy"]').addEventListener('click', async event => {
+    try {
+        await navigator.clipboard.writeText(display.textContent);
+        event.currentTarget.textContent = 'Copied!';
+        setTimeout(() => { event.currentTarget.textContent = 'Copy'; }, 1200);
+    } catch { expressionDisplay.textContent = 'Copy unavailable'; }
+});
+document.querySelectorAll('[data-action="focus-history"]').forEach(button => button.addEventListener('click', () => {
+    document.querySelector('.history-panel').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}));
+document.querySelector('[data-action="export-history"]').addEventListener('click', () => {
+    const file = new Blob([JSON.stringify(history, null, 2)], { type: 'application/json' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(file);
+    link.download = 'calculator-history.json';
+    link.click();
+    URL.revokeObjectURL(link.href);
+});
+document.querySelector('[data-action="import-history"]').addEventListener('click', () => historyFile.click());
+historyFile.addEventListener('change', async () => {
+    const file = historyFile.files[0];
+    if (!file) return;
+    try {
+        const imported = JSON.parse(await file.text());
+        if (!Array.isArray(imported)) throw new Error('Invalid history');
+        history = imported.filter(item => item && item.expression && item.result).slice(0, 10);
+        localStorage.setItem('calculator-history', JSON.stringify(history));
+        renderHistory();
+    } catch { expressionDisplay.textContent = 'Import failed'; }
+    historyFile.value = '';
+});
+function updateClock() { clock.textContent = new Date().toLocaleTimeString([], { hour12: false }); }
+updateClock();
+setInterval(updateClock, 1000);
 document.addEventListener('keydown', event => {
     if (/^[0-9.]$/.test(event.key) || ['+', '-', '*', '/', '^', '%', '(', ')'].includes(event.key)) appendInput(event.key);
     else if (event.key === 'Enter' || event.key === '=') calculateResult();
@@ -211,7 +254,7 @@ document.addEventListener('keydown', event => {
 });
 if (localStorage.getItem('calculator-theme') === 'light') {
     document.body.classList.add('light-theme');
-    themeToggle.textContent = '☾';
+    themeToggle.textContent = 'Dark';
 }
 renderHistory();
 updateDisplay();

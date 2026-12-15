@@ -3,69 +3,108 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="A responsive scientific calculator built with vanilla HTML, CSS, and JavaScript.">
-    <title>Scientific Calculator</title>
+    <meta name="description" content="A responsive scientific calculator with memory and calculation history.">
+    <title>Advanced Calculator</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <main class="calculator" aria-label="Scientific calculator">
-        <div class="calculator-header">
-            <h1>Scientific Calculator</h1>
-            <div class="header-actions">
-                <button class="mode-toggle" id="angleMode" type="button">DEG</button>
-                <button class="mode-toggle" id="themeToggle" type="button" aria-label="Switch theme">☀</button>
+    <main class="app-shell">
+        <section class="calculator-card" aria-label="Scientific calculator">
+            <header class="calculator-header">
+                <div class="brand">
+                    <div class="brand-mark">AC</div>
+                    <div>
+                        <h1>Advanced Calculator</h1>
+                        <p>Scientific · Memory · History · Themes</p>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <span class="clock" id="clock">18:14:16</span>
+                    <button class="header-pill" id="angleMode" type="button">Scientific</button>
+                    <button class="header-pill" id="themeToggle" type="button">Light</button>
+                </div>
+            </header>
+
+            <section class="display" aria-live="polite">
+                <div class="expression" id="expression"></div>
+                <div class="display-bottom">
+                    <div class="result" id="display">0</div>
+                    <span class="memory-indicator" id="memoryIndicator">M: 0</span>
+                </div>
+            </section>
+
+            <section class="memory-buttons" aria-label="Memory controls">
+                <button class="btn" data-action="memory-clear">MC</button>
+                <button class="btn" data-action="memory-recall">MR</button>
+                <button class="btn" data-action="memory-add">M+</button>
+                <button class="btn" data-action="memory-subtract">M-</button>
+                <button class="btn" data-action="clear">AC</button>
+                <button class="btn" data-action="delete">DEL</button>
+            </section>
+
+            <section class="buttons-grid" aria-label="Calculator buttons">
+                <button class="btn function" data-value="sin(">sin</button>
+                <button class="btn function" data-value="cos(">cos</button>
+                <button class="btn function" data-value="tan(">tan</button>
+                <button class="btn function" data-value="log(">log</button>
+                <button class="btn function" data-value="ln(">ln</button>
+                <button class="btn function" aria-label="Empty function slot" disabled></button>
+
+                <button class="btn" data-value="7">7</button>
+                <button class="btn" data-value="8">8</button>
+                <button class="btn" data-value="9">9</button>
+                <button class="btn operator" data-value="/">÷</button>
+                <button class="btn operator" data-value="^">xʸ</button>
+                <button class="btn" data-value="Ans">Ans</button>
+
+                <button class="btn" data-value="4">4</button>
+                <button class="btn" data-value="5">5</button>
+                <button class="btn" data-value="6">6</button>
+                <button class="btn operator" data-value="*">×</button>
+                <button class="btn operator" data-value="sqrt(">√</button>
+                <button class="btn" data-value="!">n!</button>
+
+                <button class="btn" data-value="1">1</button>
+                <button class="btn" data-value="2">2</button>
+                <button class="btn" data-value="3">3</button>
+                <button class="btn operator" data-value="-">−</button>
+                <button class="btn operator" data-value="(">(</button>
+                <button class="btn operator" data-value=")">)</button>
+
+                <button class="btn zero" data-value="0">0</button>
+                <button class="btn" data-value=".">.</button>
+                <button class="btn operator" data-value="+">+</button>
+                <button class="btn equals" data-action="calculate">=</button>
+            </section>
+
+            <nav class="quick-actions" aria-label="Calculator tools">
+                <button class="quick-action" data-action="focus-history">Graph</button>
+                <button class="quick-action" data-action="focus-history">History</button>
+                <button class="quick-action" data-action="copy">Copy</button>
+                <button class="quick-action" data-action="history-clear">Clear H</button>
+            </nav>
+        </section>
+
+        <aside class="history-panel" aria-labelledby="history-title">
+            <div class="history-panel-header">
+                <div>
+                    <h2 id="history-title">History</h2>
+                    <p>Past calculations (persisted)</p>
+                </div>
+                <button class="clear-memory" data-action="memory-clear" type="button">Clear Memory</button>
             </div>
-        </div>
-        <section class="display" aria-live="polite">
-            <div class="expression" id="expression"></div>
-            <div class="result" id="display">0</div>
-        </section>
-        <section class="memory-buttons" aria-label="Memory controls">
-            <button class="btn btn-small" data-action="memory-clear">MC</button>
-            <button class="btn btn-small" data-action="memory-recall">MR</button>
-            <button class="btn btn-small" data-action="memory-add">M+</button>
-            <button class="btn btn-small" data-action="memory-subtract">M−</button>
-        </section>
-        <section class="buttons-grid" aria-label="Calculator buttons">
-            <button class="btn btn-top-row" data-action="clear">AC</button>
-            <button class="btn btn-top-row" data-action="delete">&lt;</button>
-            <button class="btn btn-top-row" data-value="(">(</button>
-            <button class="btn btn-top-row" data-value=")">)</button>
-            <button class="btn btn-function" data-value="sin(">sin</button>
-            <button class="btn btn-function" data-value="cos(">cos</button>
-            <button class="btn btn-function" data-value="tan(">tan</button>
-            <button class="btn btn-operator" data-value="/">÷</button>
-            <button class="btn btn-function" data-value="ln(">ln</button>
-            <button class="btn btn-function" data-value="log(">log</button>
-            <button class="btn btn-function" data-value="sqrt(">√</button>
-            <button class="btn btn-operator" data-value="*">×</button>
-            <button class="btn btn-function" data-value="^">xʸ</button>
-            <button class="btn btn-function" data-value="!">!</button>
-            <button class="btn btn-function" data-value="%">%</button>
-            <button class="btn btn-operator" data-value="-">−</button>
-            <button class="btn" data-value="π">π</button>
-            <button class="btn" data-value="e">e</button>
-            <button class="btn" data-value=".">.</button>
-            <button class="btn btn-operator" data-value="+">+</button>
-            <button class="btn" data-value="7">7</button>
-            <button class="btn" data-value="8">8</button>
-            <button class="btn" data-value="9">9</button>
-            <button class="btn" data-value="4">4</button>
-            <button class="btn" data-value="5">5</button>
-            <button class="btn" data-value="6">6</button>
-            <button class="btn btn-wide" data-value="0">0</button>
-            <button class="btn" data-value="1">1</button>
-            <button class="btn" data-value="2">2</button>
-            <button class="btn" data-value="3">3</button>
-            <button class="btn btn-equals" data-action="calculate">=</button>
-        </section>
-        <section class="history" aria-labelledby="history-title">
-            <div class="history-header">
-                <h2 id="history-title">History</h2>
-                <button class="history-clear" data-action="history-clear" type="button">Clear</button>
+            <div class="history-options">
+                <span>Advanced options</span>
+                <div class="history-actions">
+                    <button class="color-swatch" aria-label="Accent color"></button>
+                    <button class="panel-button" data-action="export-history">Export History</button>
+                    <button class="panel-button" data-action="import-history">Import</button>
+                    <input id="historyFile" type="file" accept="application/json" hidden>
+                </div>
             </div>
             <ul id="historyList" aria-live="polite"></ul>
-        </section>
+            <p class="history-tip">Tip: use keyboard numbers/operators. Press Enter to evaluate.</p>
+        </aside>
     </main>
     <script src="script.js"></script>
 </body>
